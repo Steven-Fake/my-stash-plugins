@@ -1,0 +1,12 @@
+name: Gallery Parser
+description: Parse GET-style gallery folder names into Stash metadata. / 从 GET 参数格式的相册目录名解析元信息。
+version: 1.0.0
+exec:
+  - python
+  - "{pluginDir}/main.py"
+interface: raw
+tasks:
+  - name: Parse gallery metadata
+    description: Save resolved metadata; leave the title empty if any entity cannot be resolved. / 保存已解析的元信息；存在未解析实体时保留空标题。
+    defaultArgs:
+      mode: parse_galleries_metadata
