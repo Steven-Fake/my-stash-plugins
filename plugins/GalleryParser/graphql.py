@@ -123,3 +123,34 @@ class GraphQLUtils:
         result = dict(counts)
         log.info(f"处理完成：{result}")
         return result
+
+    def add_jvid_metadata(self, quiet: bool = False) -> dict:
+        galleries = self.client.find_galleries(
+            f={
+                "title": {"value": "&s=JVID", "modifier": "MATCHES_REGEX"},
+                "is_missing": "url",
+            },
+            fragment="id code",
+        )
+        total = len(galleries)
+        counts = {"updated": 0, "skipped": 0}
+        if not quiet:
+            log.info(f"找到 {total} 个匹配的 JVID 图集")
+
+        for processed, gallery in enumerate(galleries, start=1):
+            code = gallery.get("code")
+            if code and code.strip():
+                self.client.update_gallery(
+                    {"id": gallery["id"], "urls": [f"https://www.jvid.com/v/{code}"]}
+                )
+                counts["updated"] += 1
+            else:
+                counts["skipped"] += 1
+            if not quiet:
+                log.progress(processed / total)
+
+        if not quiet:
+            if not total:
+                log.progress(1)
+            log.info(f"JVID 链接处理完成：{counts}")
+        return counts
