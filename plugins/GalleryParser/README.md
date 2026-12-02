@@ -8,7 +8,7 @@
 
 只处理文件夹名称以 `c=`、`t=`、`p=`、`s=`、`ph=`、`d=` 或 `n=` 开头的图集；已有非空标题的图集跳过。保持原脚本的文件夹来源范围，不解析压缩包文件名。
 
-**Add JVID gallery URLs** 筛选标题匹配正则 `&s=JVID` 且 `urls` 为空的图集，用现有 `code` 生成 `https://www.jvid.com/v/{code}` 并写入 `urls`。编号为空的图集会跳过。
+**Add JVID gallery URLs** 筛选标题包含 `s=JVID`、不包含 `n=Archive`，且所有链接均不含 `https://www.jvid.com` 的图集。用现有 `code` 生成 `https://www.jvid.com/v/{code}` 并追加到 `urls`，保留已有链接。编号为空或只有空白的图集会跳过。
 
 ## 文件夹格式
 

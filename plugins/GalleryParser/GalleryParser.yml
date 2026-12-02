@@ -1,16 +1,16 @@
 name: Gallery Parser
 description: Parse GET-style gallery folder names into Stash metadata. / 从 GET 参数格式的相册目录名解析元信息。
-version: 1.0.1
+version: 1.0.2
 exec:
   - python
   - "{pluginDir}/main.py"
 interface: raw
 tasks:
-  - name: Parse gallery metadata
-    description: Save resolved metadata; leave the title empty if any entity cannot be resolved. / 保存已解析的元信息；存在未解析实体时保留空标题。
+  - name: 解析相册元信息
+    description: 保存已解析的元信息；存在未解析实体时保留空标题。
     defaultArgs:
       mode: parse_galleries_metadata
-  - name: Add JVID gallery URLs
-    description: Fill missing JVID URLs from gallery codes. / 根据图集编号补全缺失的 JVID 链接。
+  - name: 解析JVID相册元信息
+    description: 根据图集编号补全缺失的 JVID 链接。
     defaultArgs:
       mode: add_jvid_metadata

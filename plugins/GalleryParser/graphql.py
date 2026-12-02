@@ -125,10 +125,14 @@ class GraphQLUtils:
         return result
 
     def add_jvid_metadata(self, quiet: bool = False) -> dict:
+        jvid_base_url = "https://www.jvid.com"
         galleries = self.client.find_galleries(
             f={
-                "title": {"value": "&s=JVID", "modifier": "MATCHES_REGEX"},
-                "is_missing": "url",
+                "title": {"value": "s=JVID", "modifier": "MATCHES_REGEX"},
+                "AND": {
+                    "title": {"value": "n=Archive", "modifier": "NOT_MATCHES_REGEX"},
+                },
+                "url": {"value": jvid_base_url, "modifier": "EXCLUDES"},
             },
             fragment="id code",
         )
@@ -140,8 +144,14 @@ class GraphQLUtils:
         for processed, gallery in enumerate(galleries, start=1):
             code = gallery.get("code")
             if code and code.strip():
-                self.client.update_gallery(
-                    {"id": gallery["id"], "urls": [f"https://www.jvid.com/v/{code}"]}
+                self.client.update_galleries(
+                    {
+                        "ids": [gallery["id"]],
+                        "urls": {
+                            "values": [f"{jvid_base_url}/v/{code}"],
+                            "mode": "ADD",
+                        },
+                    }
                 )
                 counts["updated"] += 1
             else:
