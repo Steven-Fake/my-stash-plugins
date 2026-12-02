@@ -128,9 +128,9 @@ class GraphQLUtils:
         jvid_base_url = "https://www.jvid.com"
         galleries = self.client.find_galleries(
             f={
-                "title": {"value": "s=JVID", "modifier": "MATCHES_REGEX"},
+                "path": {"value": "s=JVID", "modifier": "MATCHES_REGEX"},
                 "AND": {
-                    "title": {"value": "n=Archive", "modifier": "NOT_MATCHES_REGEX"},
+                    "path": {"value": "n=Archive", "modifier": "NOT_MATCHES_REGEX"},
                 },
                 "url": {"value": jvid_base_url, "modifier": "EXCLUDES"},
             },

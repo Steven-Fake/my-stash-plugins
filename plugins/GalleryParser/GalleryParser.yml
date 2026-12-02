@@ -1,6 +1,6 @@
 name: Gallery Parser
 description: Parse GET-style gallery folder names into Stash metadata. / 从 GET 参数格式的相册目录名解析元信息。
-version: 1.0.2
+version: 1.0.3
 exec:
   - python
   - "{pluginDir}/main.py"
