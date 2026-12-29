@@ -35,14 +35,14 @@ def _scene_changes(
     scene: dict,
     code: str | None,
     censorship_id: str | None,
-    subtitle_id: str | None,
+    extra_tag_ids: list[str],
     censorship_ids: set[str],
 ) -> dict:
     changes = {}
     if code is not None and scene.get("code") != code:
         changes["code"] = code
 
-    if censorship_id is not None or subtitle_id is not None:
+    if censorship_id is not None or extra_tag_ids:
         existing_ids = [str(tag["id"]) for tag in scene.get("tags") or []]
         tag_ids = existing_ids.copy()
         if censorship_id is not None:
@@ -52,8 +52,7 @@ def _scene_changes(
                 if tag_id == censorship_id or tag_id not in censorship_ids
             ]
             tag_ids.append(censorship_id)
-        if subtitle_id is not None:
-            tag_ids.append(subtitle_id)
+        tag_ids.extend(extra_tag_ids)
         if set(tag_ids) != set(existing_ids):
             changes["tag_ids"] = list(dict.fromkeys(tag_ids))
     return changes
@@ -117,6 +116,7 @@ class GraphQLUtils:
         if fields is None:
             return "skipped"
 
+        category_id = _resolve_tag(tags, fields["c"], scene_id)
         censorship_name = CENSORSHIP_TAGS.get(fields.get("cen", ""))
         if "cen" in fields and censorship_name is None:
             log.warning(f"场景 {scene_id}：不支持的审查状态 {fields['cen']}")
@@ -124,8 +124,13 @@ class GraphQLUtils:
         subtitle_id = _resolve_tag(
             tags, SUBTITLE_TAGS.get(fields.get("sub", "")), scene_id
         )
+        extra_tag_ids = [
+            tag_id for tag_id in (category_id, subtitle_id) if tag_id is not None
+        ]
         code = fields.get("n")
-        if not _scene_changes(scene, code, censorship_id, subtitle_id, censorship_ids):
+        if not _scene_changes(
+            scene, code, censorship_id, extra_tag_ids, censorship_ids
+        ):
             return "unchanged"
 
         fresh = self.client.find_scene(int(scene_id), fragment=SCENE_FRAGMENT)
@@ -135,7 +140,7 @@ class GraphQLUtils:
             return "skipped"
 
         changes = _scene_changes(
-            fresh, code, censorship_id, subtitle_id, censorship_ids
+            fresh, code, censorship_id, extra_tag_ids, censorship_ids
         )
         if not changes:
             return "unchanged"

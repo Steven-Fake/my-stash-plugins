@@ -8,6 +8,6 @@ exec:
 interface: raw
 tasks:
   - name: 解析Jav元信息
-    description: 从 /Jav/ 内的文件名同步影片编号和审查标签，并补充字幕标签。
+    description: 从 /Jav/ 内的文件名同步影片编号和审查标签，并补充 Jav 和字幕标签。
     defaultArgs:
       mode: parse_jav_metadata
