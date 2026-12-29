@@ -10,6 +10,8 @@
 
 **Add JVID gallery URLs** 筛选标题包含 `s=JVID`、不包含 `n=Archive`，且所有链接均不含 `https://www.jvid.com` 的图集。用现有 `code` 生成 `https://www.jvid.com/v/{code}` 并追加到 `urls`，保留已有链接。编号为空或只有空白的图集会跳过。
 
+**整理 Cosplay 标签** 遍历 `(Category) ACGN` 下各分类的标签。以 `游戏 → 原神 → 雷电将军` 为例，排序名为 `游戏 原神 雷电将军`，并合并 `原神 雷电将军` 和 `游戏 原神 雷电将军` 两个别名。
+
 ## 文件夹格式
 
 使用 URL 查询参数格式，例如：

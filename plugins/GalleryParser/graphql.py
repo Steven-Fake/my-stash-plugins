@@ -164,3 +164,60 @@ class GraphQLUtils:
                 log.progress(1)
             log.info(f"JVID 链接处理完成：{counts}")
         return counts
+
+    def format_cosplay_tags(self, quiet: bool = False) -> dict:
+        if not quiet:
+            log.info("开始整理 Cosplay 标签")
+        roots = self.client.find_tags(
+            f={"name": {"value": "(Category) ACGN", "modifier": "EQUALS"}},
+            fragment="id name children { id name }",
+        )
+        categories = (roots[0].get("children") or []) if roots else []
+        updated = 0
+        for processed, category in enumerate(categories, start=1):
+            category_id = category.get("id")
+            category_name = category.get("name")
+            if category_id and category_name:
+                category_tag = self.client.find_tag(
+                    tag_in=int(category_id), fragment="children { id name }"
+                )
+                for child in category_tag.get("children") or []:
+                    updated += self._format_cosplay_tag(child, category_name, [])
+            if not quiet:
+                log.progress(processed / len(categories))
+
+        result = {"updated": updated}
+        if not quiet:
+            if not categories:
+                log.progress(1)
+            log.info(f"Cosplay 标签整理完成：{result}")
+        return result
+
+    def _format_cosplay_tag(
+        self, tag: dict, category_name: str, parents: list[str]
+    ) -> int:
+        tag_id = int(tag["id"])
+        name = tag["name"]
+        path = [*parents, name]
+        sort_name = " ".join([category_name, *path])
+        path_aliases = [" ".join(path[-length:]) for length in range(2, len(path) + 1)]
+
+        current = self.client.find_tag(
+            tag_in=tag_id, fragment="id aliases children { id name }"
+        )
+        existing_aliases = current.get("aliases") or []
+        aliases = dict.fromkeys([*existing_aliases, *path_aliases, sort_name])
+        aliases.pop(name, None)
+        self.client.update_tag(
+            {
+                "id": tag_id,
+                "name": name,
+                "sort_name": sort_name,
+                "aliases": list(aliases),
+            }
+        )
+
+        updated = 1
+        for child in current.get("children") or []:
+            updated += self._format_cosplay_tag(child, category_name, path)
+        return updated

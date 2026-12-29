@@ -10,6 +10,7 @@ def main():
     tasks = {
         "parse_galleries_metadata": GraphQLUtils.parse_galleries_metadata,
         "add_jvid_metadata": GraphQLUtils.add_jvid_metadata,
+        "format_cosplay_tags": GraphQLUtils.format_cosplay_tags,
     }
     if not isinstance(mode, str) or mode not in tasks:
         raise ValueError(f"未知任务：{mode}")
