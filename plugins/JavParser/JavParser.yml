@@ -1,0 +1,13 @@
+name: Jav Parser
+# requires: PythonDepManager
+description: 从 GET 参数格式的影片文件名解析编号、审查状态和字幕语言。
+version: 1.1.0
+exec:
+  - python
+  - "{pluginDir}/main.py"
+interface: raw
+tasks:
+  - name: 解析Jav元信息
+    description: 从 /Jav/ 内的文件名同步影片编号和审查标签，并补充字幕标签。
+    defaultArgs:
+      mode: parse_jav_metadata
